@@ -1,0 +1,6 @@
+TINRULERA - COMPILACION WINDOWS 64 BITS
+
+Usar el preset windows-release con MSVC x64 y vcpkg.
+En GitHub Actions, ejecutar TinRulera - Windows x64 Release y descargar TinRulera-Windows-x64 cuando termine correctamente.
+Configurar MySQL/MariaDB en config.lua antes de ejecutar Abrir_TinRulera.bat.
+No publicar credenciales ni configuraciones privadas.
