@@ -30,6 +30,8 @@ maintainModeMessage = ""
 -- NOTE: valid values for worldLocation are: "Europe", "North America", "South America" and "Oceania"
 worldId = 1
 worldType = "pvp"
+-- Enable Expert PvP hand modes.
+expertPvp = true
 worldLocation = "South America"
 
 -- Combat settings
