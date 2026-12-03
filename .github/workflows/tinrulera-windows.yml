@@ -1,0 +1,63 @@
+name: TinRulera - Windows x64 Release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: lukka/get-cmake@v3.31.6
+      - name: Read dependency baseline
+        id: deps
+        run: |
+          $baseline = (Get-Content vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
+          if ($baseline -notmatch '^[0-9a-f]{40}$') { throw 'Invalid baseline' }
+          "baseline=$baseline" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ steps.deps.outputs.baseline }}
+          path: .tools/vcpkg
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bootstrap dependencies
+        run: |
+          & .tools/vcpkg/bootstrap-vcpkg.bat -disableMetrics
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "VCPKG_ROOT=$env:GITHUB_WORKSPACE/.tools/vcpkg" >> $env:GITHUB_ENV
+      - name: Configure Release x64
+        run: cmake --preset windows-release -DCMAKE_BUILD_TYPE=Release -DTOGGLE_BIN_FOLDER=ON -DOPTIONS_ENABLE_SCCACHE=OFF -DBUILD_TESTS=OFF
+      - name: Compile
+        run: cmake --build --preset windows-release --parallel 2
+      - name: Package server
+        run: |
+          $out = 'dist/TinRulera'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $bin = 'build/windows-release/bin'
+          if (!(Test-Path "$bin/crystalserver.exe")) { throw 'Executable not found' }
+          Copy-Item "$bin/crystalserver.exe" $out
+          Get-ChildItem $bin -Filter *.dll | Copy-Item -Destination $out
+          foreach ($dir in @('data','data-global','data-crystal','metrics')) {
+            if (Test-Path $dir) { Copy-Item $dir $out -Recurse }
+          }
+          foreach ($file in @('schema.sql','key.pem','LICENSE','config.lua.dist','TINRULERA_EXPERT_PVP.txt','COMPILAR_WINDOWS.txt','Abrir_TinRulera.bat')) {
+            if (Test-Path $file) { Copy-Item $file $out }
+          }
+          Copy-Item config.lua.dist "$out/config.lua"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinRulera-Windows-x64
+          path: dist/TinRulera/
+          if-no-files-found: error
+          retention-days: 14
