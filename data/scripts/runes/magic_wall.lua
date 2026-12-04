@@ -13,7 +13,6 @@ function onCreateMagicWall(creature, position)
 	end
 
 	local magicWall = Game.getWorldType() == WORLDTYPE_OPTIONAL and ITEM_MAGICWALL_SAFE or ITEM_MAGICWALL
-
 	local owner = creature:getMaster() or creature
 
 	-- The owner goes on the item before it reaches the map, so every player in view is sent the

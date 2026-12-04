@@ -13,7 +13,6 @@ function onCreateWildGrowth(creature, position)
 	end
 
 	local wildGrowth = Game.getWorldType() == WORLDTYPE_OPTIONAL and ITEM_WILDGROWTH_SAFE or ITEM_WILDGROWTH
-
 	local owner = creature:getMaster() or creature
 	if Game.isExpertPvp() and owner:isPlayer() and owner:getPvpMode() ~= PVP_MODE_RED_FIST then
 		-- Expert PvP: only red fist makes the blue growth; any other mode makes the yellow one, which every
